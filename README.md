@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HomeServe Dispatch (admin website)
 
-## Getting Started
+Next.js console for HomeServe admins: review new bookings, assign partners by hand or broadcast to
+nearby partners, and see every booking and partner. Customers and partners use the Flutter app.
 
-First, run the development server:
+Backend: Rails API `local_services_bd` (`docs/frontend/partner-admin-app.md`, part B).
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+BACKEND_API_BASE_URL=http://127.0.0.1:3000/api/v1
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Use `127.0.0.1`, not `localhost`: Node resolves `localhost` to IPv6 `::1` first, and Rails running in WSL
+(`bin/rails s -b 0.0.0.0`) only listens on IPv4. Restart `npm run dev` after changing `.env.local`.
 
-## Learn More
+Seeded admin (development): `mingh@example.com` / `Mingh@123` (the sign-in page has a "Use the demo admin" button).
 
-To learn more about Next.js, take a look at the following resources:
+## How it works
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- The browser only talks to this site's `/api/*` routes (a small BFF). They call Rails from the server and keep
+  the admin JWT in an httpOnly cookie, so the token never reaches browser JavaScript.
+- `POST /api/auth/login` → `POST /admin/login`. Tokens last 24 hours; there is no refresh or backend logout,
+  so signing out just clears the cookies.
+- `/api/admin/*` is proxied as-is to `/admin/*` (bookings, broadcast, manual_assign, partners).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Pages: Overview (pipeline + review queue), Bookings (Needs review / Finding a partner / Booked / History),
+Booking detail (Assign partners, Broadcast), Partners.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint
+npm run typecheck
+```

@@ -1,26 +1,183 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * HomeServe Dispatch tokens: the mobile app's palette (Iris / Coral / Mint on Mist + Ink).
+ *   concrete  app background        paper   surfaces
+ *   ink       text + sidebar        steel   secondary text
+ *   rule      borders               van     primary actions / links (Iris)
+ *   hivis     "needs a person" only (Coral, never decoration)
+ *   go / warn / stop / teal          status tones
+ */
+@theme {
+  --color-concrete: #f4f3f9;
+  --color-paper: #ffffff;
+  --color-sunken: #f8f7fc;
+  --color-ink: #17153a;
+  --color-ink-2: #2b2852;
+  --color-ink-3: #45416e;
+  --color-steel: #67648a;
+  --color-rule: #e6e4f0;
+  --color-rule-strong: #d0cde2;
+  --color-van: #4f3fe0;
+  --color-van-strong: #3f2fd0;
+  --color-van-wash: #eeecfd;
+  --color-hivis: #ff7a59;
+  --color-hivis-wash: #ffede7;
+  --color-go: #0b7f5f;
+  --color-go-wash: #e2f6ef;
+  --color-warn: #a8520e;
+  --color-warn-wash: #fbeadb;
+  --color-stop: #b42318;
+  --color-stop-wash: #fbe4e1;
+  --color-teal: #0e7480;
+  --color-teal-wash: #dcf0f1;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
+}
+
+/* No visible scrollbars anywhere: areas still scroll with wheel, touch and keyboard. */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-concrete);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-van);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* Condensed display type: page titles, booking references, big figures. */
+  .display {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .figure {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.875rem;
+  }
+  .data-table th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    color: var(--color-steel);
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: top;
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .data-table tbody tr:hover td {
+    background: var(--color-sunken);
+  }
+  .data-table td.num,
+  .data-table th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .field-input {
+    width: 100%;
+    border: 1px solid var(--color-rule-strong);
+    background: var(--color-paper);
+    border-radius: 0.375rem;
+    padding: 0.4375rem 0.625rem;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+  }
+  .field-input:focus {
+    outline: 2px solid var(--color-van);
+    outline-offset: -1px;
+    border-color: var(--color-van);
+  }
+  .field-input:disabled {
+    background: var(--color-sunken);
+    color: var(--color-steel);
+  }
+}
+
+/* Dispatch pipeline: one connected track of chevron lanes (dashboard). */
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.pipeline-lane {
+  background: var(--color-paper);
+  border-radius: 0.375rem;
+}
+@media (min-width: 768px) {
+  .pipeline {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* One connected chevron track only when every lane has room for its label. */
+@media (min-width: 1280px) {
+  .pipeline {
+    display: flex;
+    gap: 0;
+  }
+  .pipeline-lane {
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 0;
+    margin-left: -10px;
+    padding-left: 30px !important;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%);
+  }
+  .pipeline-lane:first-child {
+    margin-left: 0;
+    padding-left: 18px !important;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%);
+    border-radius: 0.375rem 0 0 0.375rem;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(23 21 58 / 0.45);
+  backdrop-filter: blur(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
